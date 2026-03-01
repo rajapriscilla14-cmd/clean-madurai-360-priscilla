@@ -1,0 +1,10 @@
+# Task: Add Project to GitHub
+
+- [/] Initialize Local Git Repository <!-- id: 0 -->
+    - [x] Create [.gitignore](file:///C:/Users/ADMIN/.gemini/antigravity/scratch/clean-madurai-360/.gitignore) <!-- id: 1 -->
+    - [!] Run `git init` (Blocked: Git not found in path) <!-- id: 2 -->
+    - [ ] Add files and make initial commit <!-- id: 3 -->
+- [ ] Connect to GitHub <!-- id: 4 -->
+    - [ ] Ask user for GitHub repository URL <!-- id: 5 -->
+    - [ ] Add remote origin <!-- id: 6 -->
+    - [ ] Push to main branch <!-- id: 7 -->

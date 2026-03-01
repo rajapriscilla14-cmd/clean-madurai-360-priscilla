@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clean Madurai 360 | Civic Intelligence Platform</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Leaflet JS (Map) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="dark-theme">
+
+    <!-- Login Portal Overlay -->
+    <div id="login-portal" class="login-overlay">
+        <div class="login-box glass-panel" style="max-width: 400px; width: 90%; margin: auto; padding: 40px;">
+            <div class="brand" style="margin-bottom: 20px; justify-content: center;">
+                <i class="fa-solid fa-leaf text-accent"></i>
+                <h2>Madurai<span>360</span></h2>
+            </div>
+            <p style="text-align: center; color: var(--text-secondary); margin-bottom: 30px;">Citizen & Officer Portal
+            </p>
+
+            <div id="login-step-1">
+                <div style="margin-bottom: 20px;">
+                    <label
+                        style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 8px; display: block;">Select
+                        Role</label>
+                    <select id="login-role" class="header-search"
+                        style="width: 100%; border-radius: 8px; padding: 12px; font-size: 1rem; color: var(--text-primary); outline: none; background: rgba(0,0,0,0.3); border: 1px solid var(--border-light); cursor: pointer; appearance: none; -webkit-appearance: none;">
+                        <option value="user" style="background: var(--bg-base);">Citizen (User)</option>
+                        <option value="admin" style="background: var(--bg-base);">Officer (Admin)</option>
+                    </select>
+                </div>
+                <label
+                    style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 8px; display: block;">Enter
+                    Mobile Number</label>
+                <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                    <div
+                        style="background: rgba(0,0,0,0.2); padding: 12px; border-radius: 8px; border: 1px solid var(--border-light); color: var(--text-secondary);">
+                        +91</div>
+                    <input type="tel" id="mobile-input" placeholder="98765 43210" class="header-search"
+                        style="flex: 1; border-radius: 8px; padding: 12px; font-size: 1.1rem; letter-spacing: 1px; color: var(--text-primary); outline: none; background: rgba(0,0,0,0.2); border: 1px solid var(--border-light);"
+                        maxlength="10">
+                </div>
+                <button class="btn btn-primary" id="request-otp-btn"
+                    style="width: 100%; justify-content: center;">Request OTP <i
+                        class="fa-solid fa-arrow-right"></i></button>
+            </div>
+
+            <div id="login-step-2" class="hidden">
+                <label
+                    style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 8px; display: block; text-align: center;">Enter
+                    One-Time Password</label>
+                <div style="text-align: center; color: var(--accent-primary); font-size: 0.8rem; margin-bottom: 15px;">
+                    OTP sent to <span id="display-number"></span></div>
+                <div style="display: flex; gap: 10px; margin-bottom: 20px; justify-content: center;">
+                    <input type="text" class="otp-input" maxlength="1"
+                        style="width: 50px; height: 50px; text-align: center; border-radius: 8px; font-size: 1.5rem; background: rgba(0,0,0,0.2); border: 1px solid var(--border-light); color: var(--text-primary); outline: none;">
+                    <input type="text" class="otp-input" maxlength="1"
+                        style="width: 50px; height: 50px; text-align: center; border-radius: 8px; font-size: 1.5rem; background: rgba(0,0,0,0.2); border: 1px solid var(--border-light); color: var(--text-primary); outline: none;">
+                    <input type="text" class="otp-input" maxlength="1"
+                        style="width: 50px; height: 50px; text-align: center; border-radius: 8px; font-size: 1.5rem; background: rgba(0,0,0,0.2); border: 1px solid var(--border-light); color: var(--text-primary); outline: none;">
+                    <input type="text" class="otp-input" maxlength="1"
+                        style="width: 50px; height: 50px; text-align: center; border-radius: 8px; font-size: 1.5rem; background: rgba(0,0,0,0.2); border: 1px solid var(--border-light); color: var(--text-primary); outline: none;">
+                </div>
+                <button class="btn btn-primary" id="verify-login-btn"
+                    style="width: 100%; justify-content: center;">Verify & Login</button>
+                <button class="btn btn-outline mt-4" id="back-to-phone-btn"
+                    style="width: 100%; justify-content: center; border: none;">Go Back</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-container" id="main-app" style="display: none;">
+
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar glass-panel">
+            <div class="brand">
+                <i class="fa-solid fa-leaf text-accent"></i>
+                <h2>Madurai<span>360</span></h2>
+            </div>
+
+            <nav class="nav-menu">
+                <a href="#dashboard" class="nav-item active" data-module="dashboard">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Digital Twin</span>
+                </a>
+                <a href="#predict" class="nav-item" data-module="predict">
+                    <i class="fa-solid fa-brain"></i>
+                    <span>AI Predictor</span>
+                </a>
+                <a href="#complaints" class="nav-item" data-module="complaints">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <span>Auto-Classifier</span>
+                </a>
+                <a href="#routes" class="nav-item" data-module="routes">
+                    <i class="fa-solid fa-route"></i>
+                    <span>Route Optimizer</span>
+                </a>
+                <a href="#gamification" class="nav-item" data-module="gamification">
+                    <i class="fa-solid fa-medal"></i>
+                    <span>Clean Points</span>
+                </a>
+            </nav>
+
+            <div class="user-profile">
+                <div class="avatar"><i class="fa-solid fa-user-shield fa-beat"></i></div>
+                <div class="user-info">
+                    <span class="user-name">Rajesh Kumar</span>
+                    <span class="user-role">Zone 4 Officer</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+
+            <!-- Top Header -->
+            <header class="top-header glass-panel">
+                <div class="header-search">
+                    <i class="fa-solid fa-search"></i>
+                    <input type="text" placeholder="Search wards, trucks, or complaints ID...">
+                </div>
+
+                <div class="header-actions">
+                    <div class="notification-bell" id="notification-btn" title="View Notifications">
+                        <i class="fa-solid fa-bell"></i>
+                        <span class="badge">3</span>
+                    </div>
+                    <div class="settings-menu-container" style="position: relative;">
+                        <div class="notification-bell" id="settings-btn" title="Settings">
+                            <i class="fa-solid fa-gear"></i>
+                        </div>
+                        <!-- Settings Dropdown -->
+                        <div id="settings-dropdown" class="glass-panel"
+                            style="display: none; position: absolute; top: 40px; right: 0; width: 220px; padding: 10px; z-index: 1000; flex-direction: column; gap: 5px; animation: slideInUp 0.2s ease-out;">
+                            <a href="#" class="nav-item" style="padding: 10px; margin: 0; border-radius: 8px;"
+                                onclick="alert('Navigating to User Profile Settings...'); return false;">
+                                <i class="fa-solid fa-user text-accent"></i>
+                                <span>User Profile</span>
+                            </a>
+                            <a href="#" class="nav-item" style="padding: 10px; margin: 0; border-radius: 8px;"
+                                onclick="alert('Navigating to Admin Dashboard Settings...'); return false;">
+                                <i class="fa-solid fa-shield-halved text-warning"></i>
+                                <span>Admin Profile</span>
+                            </a>
+                            <div style="height: 1px; background: var(--border-light); margin: 5px 0;"></div>
+                            <a href="#" class="nav-item"
+                                style="padding: 10px; margin: 0; border-radius: 8px; color: var(--danger);"
+                                onclick="location.reload(); return false;">
+                                <i class="fa-solid fa-power-off"></i>
+                                <span>Logout</span>
+                            </a>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" id="report-issue-btn">
+                        <i class="fa-solid fa-plus"></i> Report Issue
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dynamic Module Container -->
+            <div id="module-container" class="module-container">
+
+                <!-- Module 5: Digital Twin Dashboard -->
+                <section id="module-dashboard" class="module active">
+                    <div class="module-header">
+                        <h1>City Command Center</h1>
+                        <p>Real-time overview of Madurai's sanitation metrics</p>
+                    </div>
+
+                    <div class="kpi-grid">
+                        <div class="kpi-card glass-panel">
+                            <div class="kpi-icon"><i class="fa-solid fa-star text-warning"></i></div>
+                            <div class="kpi-data">
+                                <h3>82/100</h3>
+                                <p>City Cleanliness Score</p>
+                                <span class="trend positive"><i class="fa-solid fa-arrow-up"></i> 4.2%</span>
+                            </div>
+                        </div>
+                        <div class="kpi-card glass-panel">
+                            <div class="kpi-icon"><i class="fa-solid fa-truck text-accent"></i></div>
+                            <div class="kpi-data">
+                                <h3>18%</h3>
+                                <p>Route Fuel Savings</p>
+                                <span class="trend positive"><i class="fa-solid fa-arrow-up"></i> 2.1%</span>
+                            </div>
+                        </div>
+                        <div class="kpi-card glass-panel">
+                            <div class="kpi-icon"><i class="fa-solid fa-clock text-danger"></i></div>
+                            <div class="kpi-data">
+                                <h3>1.4 hrs</h3>
+                                <p>Avg Resolution Time</p>
+                                <span class="trend negative"><i class="fa-solid fa-arrow-down"></i> 12 min</span>
+                            </div>
+                        </div>
+                        <div class="kpi-card glass-panel">
+                            <div class="kpi-icon"><i class="fa-solid fa-users text-success"></i></div>
+                            <div class="kpi-data">
+                                <h3>12,450</h3>
+                                <p>Active Citizens</p>
+                                <span class="trend positive"><i class="fa-solid fa-arrow-up"></i> 850 this week</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <div class="map-container glass-panel">
+                            <div class="panel-header">
+                                <h3>Live Operational Map</h3>
+                                <div class="map-filters">
+                                    <span class="filter active">All</span>
+                                    <span class="filter">Trucks</span>
+                                    <span class="filter">Hotspots</span>
+                                </div>
+                            </div>
+                            <div id="main-map" class="map-view"></div>
+                        </div>
+
+                        <div class="charts-container glass-panel">
+                            <div class="panel-header">
+                                <h3>Complaints & Resolution Trend</h3>
+                            </div>
+                            <div class="chart-wrapper">
+                                <canvas id="trendChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Module 1: AI Predictor -->
+                <section id="module-predict" class="module hidden">
+                    <div class="module-header">
+                        <h1>AI Garbage Hotspot Predictor</h1>
+                        <p>7-day risk forecasting based on historical density, events, and weather</p>
+                    </div>
+                    <div class="predict-grid">
+                        <div class="prediction-map glass-panel">
+                            <div id="predict-map" class="map-view"></div>
+                        </div>
+                        <div class="risk-zones glass-panel">
+                            <h3>High Risk Wards (Next 48 Hrs)</h3>
+                            <ul id="high-risk-list" class="risk-list">
+                                <!-- Populated by JS -->
+                            </ul>
+
+                            <div class="ml-factors mt-4">
+                                <h3>Primary ML Features Detected</h3>
+                                <div class="factor">
+                                    <span>Meenakshi Temple Festival</span>
+                                    <div class="progress-bar">
+                                        <div class="progress bg-danger" style="width: 85%"></div>
+                                    </div>
+                                </div>
+                                <div class="factor">
+                                    <span>Weekend Market Volume</span>
+                                    <div class="progress-bar">
+                                        <div class="progress bg-warning" style="width: 60%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Module 2: Auto Classifier -->
+                <section id="module-complaints" class="module hidden">
+                    <div class="module-header">
+                        <h1>Smart Complaint Auto-Classifier</h1>
+                        <p>NLP-powered multilingual sorting (Tamil + English)</p>
+                    </div>
+                    <div class="complaints-grid">
+                        <div class="complaint-list glass-panel">
+                            <h3>Live Incoming Stream</h3>
+                            <div id="complaints-feed" class="feed">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+                        <div class="complaint-details glass-panel" id="complaint-preview">
+                            <div class="empty-state">Select a complaint to view AI analysis</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Module 3: Route Optimizer -->
+                <section id="module-routes" class="module hidden">
+                    <div class="module-header">
+                        <h1>Dynamic Route Optimizer</h1>
+                        <p>Real-time traffic integrated multi-stop planning</p>
+                    </div>
+                    <div class="routes-grid">
+                        <div class="fleet-status glass-panel">
+                            <h3>Active Fleet Status</h3>
+                            <ul id="fleet-list" class="fleet-list">
+                                <!-- Populated by JS -->
+                            </ul>
+                        </div>
+                        <div class="route-map-panel glass-panel">
+                            <div id="route-map" class="map-view"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Module 4: Gamification -->
+                <section id="module-gamification" class="module hidden">
+                    <div class="module-header">
+                        <h1>Clean Points Gamification</h1>
+                        <p>Citizen engagement through rewards and leaderboards</p>
+                    </div>
+                    <div class="gamification-grid">
+                        <div class="ward-leaderboard glass-panel">
+                            <h3>Top Citizens (Ward 14)</h3>
+                            <ul id="leaderboard-list">
+                                <!-- Populated by JS -->
+                            </ul>
+                        </div>
+                        <div class="citizen-rewards glass-panel">
+                            <div class="reward-balance">
+                                <h3>Your Clean Points</h3>
+                                <div class="points-display">
+                                    <i class="fa-solid fa-coins text-warning"></i>
+                                    <span class="huge-text">1,450</span>
+                                </div>
+                                <p>Rank: #4 in your Ward</p>
+                            </div>
+                            <h3 class="mt-4">Redeem Rewards</h3>
+                            <div class="rewards-catalog">
+                                <div class="reward-item">
+                                    <i class="fa-solid fa-bus"></i>
+                                    <span>Free Bus Pass (1 Day)</span>
+                                    <button class="btn btn-outline">500 pts</button>
+                                </div>
+                                <div class="reward-item">
+                                    <i class="fa-solid fa-ticket"></i>
+                                    <span>Museum Entry Ticket</span>
+                                    <button class="btn btn-outline">800 pts</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Application Logic -->
+    <script src="app.js"></script>
+</body>
+
+</html>
